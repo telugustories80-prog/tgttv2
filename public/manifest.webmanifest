@@ -1,0 +1,49 @@
+{
+  "name": "StoryHub",
+  "short_name": "StoryHub",
+  "description": "Discover, read, and publish stories on StoryHub.",
+  "start_url": "./index.php",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#ffffff",
+  "theme_color": "#09090b",
+  "categories": ["books", "entertainment"],
+  "icons": [
+    {
+      "src": "./assets/img/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/img/mascot.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Discover Stories",
+      "short_name": "Discover",
+      "url": "./index.php"
+    },
+    {
+      "name": "Messages",
+      "short_name": "Chat",
+      "url": "./chat.php"
+    },
+    {
+      "name": "Workspace",
+      "short_name": "Workspace",
+      "url": "./dashboard.php"
+    }
+  ]
+}
