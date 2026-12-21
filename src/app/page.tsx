@@ -25,7 +25,7 @@ function HomeContent() {
     if (!client) return;
     client.models.Story.list({
       filter: { status: { eq: 'published' } },
-      limit: 100,
+      limit: 1000,
     })
       .then(({ data }) => {
         if (data && data.length > 0) {
