@@ -2,40 +2,15 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { DEMO_STORIES, getDataClient, type StoryItem } from '@/lib/amplify';
+import { DEMO_STORIES, fetchAllStories, type StoryItem } from '@/lib/amplify';
 
 export default function CategoriesPage() {
   const [stories, setStories] = useState<StoryItem[]>(DEMO_STORIES);
 
   useEffect(() => {
-    const client = getDataClient();
-    if (!client) return;
-    client.models.Story.list({
-      filter: { status: { eq: 'published' } },
-      limit: 1000,
-    })
-      .then(({ data }) => {
-        if (data?.length) {
-          setStories(
-            data.map((s) => ({
-              id: s.id,
-              title: s.title,
-              slug: s.slug,
-              excerpt: s.excerpt,
-              body: s.body,
-              category: s.category,
-              coverImage: s.coverImage,
-              readTimeMinutes: s.readTimeMinutes ?? 5,
-              status: s.status === 'draft' ? 'draft' : 'published',
-              views: s.views ?? 0,
-              likesCount: s.likesCount ?? 0,
-              commentsCount: s.commentsCount ?? 0,
-              authorId: s.authorId,
-              authorName: s.authorName,
-              createdAt: s.publishedAt ?? s.createdAt ?? '',
-            }))
-          );
-        }
+    fetchAllStories(true)
+      .then((all) => {
+        if (all?.length) setStories(all);
       })
       .catch(() => {});
   }, []);

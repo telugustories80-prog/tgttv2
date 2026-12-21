@@ -120,3 +120,44 @@ export const DEMO_STORIES: StoryItem[] = [
     createdAt: '2026-12-11T10:00:00Z',
   },
 ];
+
+
+export async function fetchAllStories(publishedOnly = true): Promise<StoryItem[] | null> {
+  const client = getDataClient();
+  if (!client) return null;
+  const all: StoryItem[] = [];
+  let nextToken: string | null | undefined = undefined;
+
+  do {
+    const res: Awaited<ReturnType<typeof client.models.Story.list>> = await client.models.Story.list({
+      ...(publishedOnly ? { filter: { status: { eq: 'published' } } } : {}),
+      limit: 500,
+      nextToken,
+    });
+    if (res.data) {
+      for (const s of res.data) {
+        all.push({
+          id: s.id,
+          title: s.title,
+          slug: s.slug,
+          excerpt: s.excerpt,
+          body: s.body,
+          category: s.category,
+          coverImage: s.coverImage,
+          readTimeMinutes: s.readTimeMinutes ?? 5,
+          status: s.status === 'draft' ? 'draft' : 'published',
+          views: s.views ?? 0,
+          likesCount: s.likesCount ?? 0,
+          commentsCount: s.commentsCount ?? 0,
+          authorId: s.authorId,
+          authorName: s.authorName,
+          createdAt: s.publishedAt ?? s.createdAt ?? '',
+        });
+      }
+    }
+    nextToken = res.nextToken;
+  } while (nextToken);
+
+  all.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  return all;
+}

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ArrowUpDown, Clock, Eye, Heart, MessageCircle, Pause, Play, Sparkles, User, Zap } from 'lucide-react';
-import { DEMO_STORIES, getDataClient, storyCoverUrl, type StoryItem } from '@/lib/amplify';
+import { DEMO_STORIES, fetchAllStories, storyCoverUrl, type StoryItem } from '@/lib/amplify';
 
 const HERO_ADS = Array.from({ length: 17 }, (_, i) => ({
   img: `/assets/img/hero${i + 1}.png`,
@@ -21,34 +21,9 @@ function HomeContent() {
   const [playing, setPlaying] = useState(true);
 
   useEffect(() => {
-    const client = getDataClient();
-    if (!client) return;
-    client.models.Story.list({
-      filter: { status: { eq: 'published' } },
-      limit: 1000,
-    })
-      .then(({ data }) => {
-        if (data && data.length > 0) {
-          setStories(
-            data.map((s) => ({
-              id: s.id,
-              title: s.title,
-              slug: s.slug,
-              excerpt: s.excerpt,
-              body: s.body,
-              category: s.category,
-              coverImage: s.coverImage,
-              readTimeMinutes: s.readTimeMinutes ?? 5,
-              status: s.status === 'draft' ? 'draft' : 'published',
-              views: s.views ?? 0,
-              likesCount: s.likesCount ?? 0,
-              commentsCount: s.commentsCount ?? 0,
-              authorId: s.authorId,
-              authorName: s.authorName,
-              createdAt: s.publishedAt ?? s.createdAt ?? new Date().toISOString(),
-            }))
-          );
-        }
+    fetchAllStories(true)
+      .then((all) => {
+        if (all && all.length > 0) setStories(all);
       })
       .catch(() => {});
   }, []);

@@ -38,7 +38,7 @@ import {
 } from 'lucide-react';
 import { signOut } from 'aws-amplify/auth';
 import { ChatWorkspace } from '@/components/ChatWorkspace';
-import { DEMO_STORIES, SITE_CONFIG, getDataClient, storyCoverUrl, type StoryItem } from '@/lib/amplify';
+import { DEMO_STORIES, SITE_CONFIG, fetchAllStories, getDataClient, storyCoverUrl, type StoryItem } from '@/lib/amplify';
 import {
   canAccessAdmin,
   canModerateStory,
@@ -261,33 +261,15 @@ export function RbacDashboard({ requireAdmin = false }: { requireAdmin?: boolean
 
     setIsConnected(true);
     try {
-      const [storiesRes, usersRes, msgRes, commentsRes] = await Promise.allSettled([
-        client.models.Story.list({ limit: 100 }),
-        client.models.UserProfile.list({ limit: 100 }),
-        client.models.ContactMessage.list({ limit: 100 }),
-        client.models.Comment.list({ limit: 100 }),
+      const [allStories, usersRes, msgRes, commentsRes] = await Promise.allSettled([
+        fetchAllStories(false),
+        client.models.UserProfile.list({ limit: 500 }),
+        client.models.ContactMessage.list({ limit: 200 }),
+        client.models.Comment.list({ limit: 500 }),
       ]);
 
-      if (storiesRes.status === 'fulfilled' && storiesRes.value.data?.length) {
-        setStories(
-          storiesRes.value.data.map((s) => ({
-            id: s.id,
-            title: s.title,
-            slug: s.slug,
-            excerpt: s.excerpt,
-            body: s.body,
-            category: s.category,
-            coverImage: s.coverImage,
-            readTimeMinutes: s.readTimeMinutes ?? 5,
-            status: s.status === 'draft' ? 'draft' : 'published',
-            views: s.views ?? 0,
-            likesCount: s.likesCount ?? 0,
-            commentsCount: s.commentsCount ?? 0,
-            authorId: s.authorId,
-            authorName: s.authorName,
-            createdAt: s.createdAt ?? '',
-          }))
-        );
+      if (allStories.status === 'fulfilled' && allStories.value?.length) {
+        setStories(allStories.value);
       }
 
       if (usersRes.status === 'fulfilled' && usersRes.value.data?.length) {
